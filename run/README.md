@@ -1,6 +1,27 @@
 # ARISE Lab Simulation: run it
 
-Everything you need to run the sim with Docker. Copy this folder anywhere.
+Everything you need to run the sim with Docker. Copy this folder anywhere, or
+download just this folder by pasting these lines into a terminal:
+
+```bash
+# Linux, Mac, WSL
+mkdir -p run/workspace && cd run
+B=https://raw.githubusercontent.com/TASelwyn/CapstoneGazebo/master/run
+curl -fsSL --remote-name-all $B/compose.yaml $B/compose.x11.yaml $B/README.md
+curl -fsSL $B/workspace/README.md -o workspace/README.md
+docker compose up
+```
+
+```powershell
+# Windows PowerShell
+mkdir run\workspace -Force | Out-Null; cd run
+$B = "https://raw.githubusercontent.com/TASelwyn/CapstoneGazebo/master/run"
+foreach ($f in "compose.yaml", "compose.x11.yaml", "README.md", "workspace/README.md") { iwr -UseBasicParsing "$B/$f" -OutFile $f }
+docker compose up
+```
+
+To update later, run the same lines again from the folder that contains `run/` (stop before `docker compose up` if it's already running). Only the compose files and READMEs are replaced, so `config/` and anything in `workspace/` stay.
+
 You need **Docker Desktop** (Windows/Mac) or **Docker Engine** (Linux).
 
 ## Start

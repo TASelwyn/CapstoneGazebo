@@ -41,6 +41,27 @@ compose.yaml, Dockerfile       Developers: build the image from this repo
 
 **To run the sim with Docker, you only need the `run/` folder.** Copy or zip it and send it on. The sim's code is built into the image, so there's no need for the rest of this repo.
 
+Or download just the `run/` folder by pasting these lines into a terminal. They create `run/` (with `run/workspace/`) in the current folder and start the sim:
+
+```bash
+# Linux, Mac, WSL
+mkdir -p run/workspace && cd run
+B=https://raw.githubusercontent.com/TASelwyn/CapstoneGazebo/master/run
+curl -fsSL --remote-name-all $B/compose.yaml $B/compose.x11.yaml $B/README.md
+curl -fsSL $B/workspace/README.md -o workspace/README.md
+docker compose up
+```
+
+```powershell
+# Windows PowerShell
+mkdir run\workspace -Force | Out-Null; cd run
+$B = "https://raw.githubusercontent.com/TASelwyn/CapstoneGazebo/master/run"
+foreach ($f in "compose.yaml", "compose.x11.yaml", "README.md", "workspace/README.md") { iwr -UseBasicParsing "$B/$f" -OutFile $f }
+docker compose up
+```
+
+To update later, run the same lines again from the folder that contains `run/` (stop before `docker compose up` if it's already running). Only the compose files and READMEs are replaced, so `config/` and anything in `workspace/` stay.
+
 ---
 
 ## Getting lab_controllers
@@ -214,7 +235,7 @@ Only **new** files need a rebuild: `colcon build --symlink-install`. Rebuild aft
 You need **Docker Desktop** (Windows/Mac) or **Docker Engine** (Linux).
 
 ```bash
-cd Capstone_SIM/run        # or wherever you copied the run/ folder
+cd Capstone_SIM/run        # or wherever run/ is (see "you only need the run/ folder" above to download it)
 docker compose up
 ```
 
