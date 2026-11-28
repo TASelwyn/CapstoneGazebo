@@ -5,12 +5,12 @@
   wheelbase 0.262 m, track 0.37559 m, about 17 kg total.
   Speed limits are estimates; adjust if needed.
 -->
-<robot name="jackal" xmlns:xacro="http://www.ros.org/wiki/xacro">
+<robot name="Clearpath" xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:include filename="$(find arise_sim)/urdf/skid_steer.urdf.xacro"/>
 
-  <xacro:arg name="name" default="jackal"/>
-  <xacro:arg name="cmd_vel_topic" default="/jackal/cmd_vel"/>
-  <xacro:arg name="ground_truth_topic" default="/sim/jackal/ground_truth"/>
+  <xacro:arg name="name" default="Clearpath"/>
+  <xacro:arg name="cmd_vel_topic" default="/clearpath/cmd_vel"/>
+  <xacro:arg name="ground_truth_topic" default="/sim/Clearpath/ground_truth"/>
   <xacro:arg name="ground_truth_rate" default="120"/>
 
   <xacro:skid_steer

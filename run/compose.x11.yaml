@@ -1,0 +1,14 @@
+# Linux or Windows (run from a WSL terminal, not PowerShell), optional: show Gazebo on your own desktop instead of the browser.
+# Faster than the browser view, and uses your GPU's drivers if available.
+#   xhost +local:docker            (Linux only; not needed on WSL)
+#   docker compose -f compose.yaml -f compose.x11.yaml up         (inside run/)
+#   docker compose -f compose.yaml -f run/compose.x11.yaml up --build   (repo root, developers)
+services:
+  sim:
+    environment:
+      GUI_MODE: x11
+      DISPLAY: ${DISPLAY:-:0}           # :0 = WSLg display on Windows
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    devices:
+      - /dev/dri:/dev/dri      # Intel/AMD graphics; remove this line if it errors

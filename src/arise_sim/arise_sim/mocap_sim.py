@@ -7,15 +7,13 @@ mocap_optitrack_interfaces/RigidBodyArray on /mocap_rigid_bodies, one
 RigidBody per robot, sorted by Streaming ID.
 
 Code written against the real driver (e.g. target_follower.py) runs unchanged.
-Rigid-body IDs and the topic come from lab_controllers' robots.yaml (shared
-with the real robots); frame, noise and rate come from sim.yaml.
+Rigid-body IDs, topic, frame, noise and rate all come from sim.yaml.
 """
 import math
 import random
 
 import rclpy
 import yaml
-from lab_controllers.robot_config import config_path, load_config
 from mocap_optitrack_interfaces.msg import RigidBody, RigidBodyArray
 from nav_msgs.msg import Odometry
 from rclpy.executors import ExternalShutdownException
@@ -108,7 +106,6 @@ class MocapSim(Node):
             raise RuntimeError('mocap_sim needs the sim_config parameter (sim.yaml)')
         with open(path, 'r') as f:
             sim_cfg = yaml.safe_load(f)
-        shared = load_config()   # robots.yaml: rigid-body IDs and the mocap topic
 
         mcfg = sim_cfg.get('mocap', {})
         self.frame = MocapFrame(mcfg.get('frame', {}))
@@ -118,10 +115,10 @@ class MocapSim(Node):
 
         self.bodies = {}   # robot name -> dict(id, offset, pose)
         for name, rcfg in sim_cfg['robots'].items():
-            if name not in shared['robots']:
-                raise RuntimeError(f'Robot "{name}" in sim.yaml is missing from {config_path()}')
+            if 'rigid_body_id' not in rcfg:
+                raise RuntimeError(f'Robot "{name}" in {path} is missing rigid_body_id')
             body = {
-                'id': int(shared['robots'][name]['rigid_body_id']),
+                'id': int(rcfg['rigid_body_id']),
                 'offset': [float(v) for v in rcfg.get('pivot_offset', [0.0, 0.0, 0.0])],
                 'pose': None,
             }
@@ -132,10 +129,10 @@ class MocapSim(Node):
 
         ids = [b['id'] for b in self.bodies.values()]
         if len(ids) != len(set(ids)):
-            raise RuntimeError(f'Duplicate rigid_body_id in {config_path()}: {ids}')
+            raise RuntimeError(f'Duplicate rigid_body_id in {path}: {ids}')
 
         self.pub = self.create_publisher(
-            RigidBodyArray, shared.get('mocap_topic', '/mocap_rigid_bodies'), 10)
+            RigidBodyArray, mcfg.get('topic', '/mocap_rigid_bodies'), 10)
         rate = float(mcfg.get('rate_hz', 120.0))
         self.create_timer(1.0 / rate, self._publish)
         self.get_logger().info(

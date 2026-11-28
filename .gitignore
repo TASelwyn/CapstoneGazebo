@@ -1,0 +1,9 @@
+build/
+install/
+log/
+__pycache__/
+# Created by the sim at run time (see run/compose.yaml)
+run/config/
+run/logs/
+run/workspace/*
+!run/workspace/README.md

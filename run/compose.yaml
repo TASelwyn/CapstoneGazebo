@@ -1,0 +1,40 @@
+# ARISE lab simulation. This folder is all you need; copy it anywhere.
+#
+# Start:   docker compose up
+#          (the first run downloads the sim image, several GB)
+# Then open http://localhost:6080/vnc.html?autoconnect=1&resize=remote
+# Stop:    Ctrl+C (or docker compose down)
+# Update:  docker compose pull
+#
+# Folders next to this file (created on first start if missing):
+#   config/      sim.yaml: robots, spawn points, simulated OptiTrack. Created
+#                from the defaults on first start; edit it and restart.
+#   workspace/   drop extra packages here, e.g. the lab_controllers folder
+#   logs/        build logs for workspace/
+#
+# Run lab_controllers (copy its folder into workspace/, then restart):
+#          docker compose exec sim teleop
+#          docker compose exec sim ros-env ros2 run lab_controllers wander
+services:
+  sim:
+    image: ghcr.io/taselwyn/capstonegazebo:latest
+    environment:
+      GUI_MODE: ${GUI_MODE:-novnc}
+      SCREEN_SIZE: ${SCREEN_SIZE:-1600x900}
+      ARISE_SIM_CONFIG: /ws/config/sim.yaml
+    # Launch options can be added after the default command, e.g.
+    #   docker compose run --rm --service-ports sim ros2 launch arise_sim sim.launch.py obstacles:=true
+    ports:
+      - "6080:6080"
+    volumes:
+      - ./config:/ws/config              # sim.yaml
+      - ./workspace:/ws/src              # extra packages (e.g. lab_controllers)
+      - ./logs:/ws/log                   # build logs
+      - ws_build:/ws/build               # build output, kept out of your folder
+      - ws_install:/ws/install
+    stdin_open: true
+    tty: true
+
+volumes:
+  ws_build:
+  ws_install:

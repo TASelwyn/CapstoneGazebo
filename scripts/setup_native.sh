@@ -35,7 +35,7 @@ echo "==> Installing Gazebo Harmonic and project dependencies..."
 sudo apt install -y ros-jazzy-ros-gz ros-jazzy-xacro python3-tk \
   python3-colcon-common-extensions
 
-# 3. Build
+# 3. Build (also builds anything copied into workspace/, e.g. lab_controllers)
 cd "$REPO_ROOT"
 set +u; source /opt/ros/jazzy/setup.bash; set -u
 echo "==> Building..."
@@ -48,6 +48,8 @@ cat <<EOF
     Then:
       ros2 launch arise_sim sim.launch.py   # start the sim
       ros2 run lab_controllers teleop       # WASD driving window
-      ros2 run lab_controllers follow       # start the follower
+      ros2 run lab_controllers wander       # drive a robot around randomly
       ros2 run arise_sim reset              # sim robots back to start
+    teleop/wander need lab_controllers: copy its folder into workspace/, then
+    colcon build --symlink-install
 EOF
