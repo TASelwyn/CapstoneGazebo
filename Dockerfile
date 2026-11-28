@@ -25,12 +25,22 @@ COPY docker/ros-env /usr/local/bin/ros-env
 COPY docker/reset /usr/local/bin/reset
 COPY docker/follow /usr/local/bin/follow
 COPY docker/wander /usr/local/bin/wander
+COPY docker/ros-setup.sh /usr/local/bin/ros-setup.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/teleop /usr/local/bin/ros-env \
         /usr/local/bin/reset /usr/local/bin/follow /usr/local/bin/wander \
-    && echo 'source /opt/ros/jazzy/setup.bash; [ -f /ws/install/setup.bash ] && source /ws/install/setup.bash' >> /root/.bashrc
+    && echo 'source /usr/local/bin/ros-setup.sh' >> /root/.bashrc
 
-# The repo is mounted at /ws at run time (see compose.yaml), so edits on your
-# computer are picked up on the next start without rebuilding the image.
+# The sim itself (src/) is built into the image at /opt/arise_ws, so users
+# never see or need the source. Changing anything in src/ needs a new image
+# (docker compose up --build, or the image GitHub publishes from master).
+COPY src /opt/arise_ws/src
+RUN . /opt/ros/jazzy/setup.sh \
+    && cd /opt/arise_ws \
+    && colcon build --event-handlers console_cohesion- \
+    && rm -rf build log
+
+# Your workspace/ folder is mounted at /ws/src at run time (see compose.yaml)
+# and built on top of the sim on every start.
 WORKDIR /ws
 EXPOSE 6080
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

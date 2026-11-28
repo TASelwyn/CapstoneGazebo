@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Put sim robots back at their start positions from sim.yaml.
+"""Put sim robots back at their start positions from sim.yaml
+($ARISE_SIM_CONFIG if set, else the packaged one).
 
 Usage:  ros2 run arise_sim reset              (all robots)
-        ros2 run arise_sim reset jackal       (just one)
+        ros2 run arise_sim reset Clearpath    (just one)
 
 Uses Gazebo's set_pose service, so the sim keeps running and the ROS nodes
 (follower, simulated OptiTrack) are unaffected. A following robot starts
@@ -20,7 +21,9 @@ WORLD_NAME = 'arise_lab'
 
 
 def main():
-    config = os.path.join(get_package_share_directory('arise_sim'), 'config', 'sim.yaml')
+    # Same file the launch uses by default (Docker sets ARISE_SIM_CONFIG).
+    config = os.environ.get('ARISE_SIM_CONFIG') or os.path.join(
+        get_package_share_directory('arise_sim'), 'config', 'sim.yaml')
     with open(config, 'r') as f:
         robots = yaml.safe_load(f)['robots']
 

@@ -5,23 +5,23 @@
 Options (all optional):
     gui:=false                run Gazebo without its window (faster, no display needed)
     obstacles:=true           add the original drone-world boxes and landmarks
-    sim_config:=/path/to.yaml use a different sim.yaml
+    sim_config:=/path/to.yaml use a different sim.yaml (default: $ARISE_SIM_CONFIG
+                              if set, as in Docker, else the packaged one)
 
 What it starts:
     Gazebo (ARISE cage) -> the robots -> ROS<->Gazebo bridge
     -> simulated OptiTrack (/mocap_rigid_bodies)
 
-Robot IDs and topics come from lab_controllers' robots.yaml, shared with the
-real robots, so the sim robots answer on exactly the same topics. Drive or
-follow them with the same commands as real robots:
-    ros2 run lab_controllers teleop / follow
+Robot names, models, topics and IDs all come from sim.yaml. The sim runs
+without lab_controllers; if it's installed (copied into workspace/), the sim
+only compares sim.yaml with its robots.yaml and warns about anything
+that would stop teleop / follow / wander from working in the sim.
 """
 import os
 
 import xacro
 import yaml
 from ament_index_python.packages import get_package_share_directory
-from lab_controllers.robot_config import config_path, load_config
 from launch import LaunchDescription
 from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument,
                             IncludeLaunchDescription, LogInfo, OpaqueFunction)
@@ -36,19 +36,67 @@ def _truthy(value):
     return str(value).strip().lower() in ('1', 'true', 'yes', 'on')
 
 
+def _check_lab_controllers(sim_cfg, sim_config):
+    """Compare sim.yaml with lab_controllers' robots.yaml, if it's installed.
+
+    Returns log lines. Never fails the launch: the sim works without it.
+    """
+    try:
+        from lab_controllers.robot_config import config_path, load_config
+        path = config_path()
+        lab = load_config(path)
+    except Exception:  # not downloaded/built, or robots.yaml unreadable
+        return ['lab_controllers not found; the sim runs without it. '
+                'To drive with teleop/wander: copy the lab_controllers folder into workspace/, then restart.']
+
+    problems = []
+    lab_robots = lab.get('robots') or {}
+    for name, sim_r in sim_cfg['robots'].items():
+        lab_r = lab_robots.get(name)
+        if lab_r is None:
+            problems.append(f'robot "{name}" is not in robots.yaml')
+            continue
+        for key, default in (('cmd_vel_topic', None), ('cmd_vel_stamped', False),
+                             ('rigid_body_id', None)):
+            if sim_r.get(key, default) != lab_r.get(key, default):
+                problems.append(f'{name}.{key}: sim.yaml {sim_r.get(key, default)!r}, '
+                                f'robots.yaml {lab_r.get(key, default)!r}')
+    for name in lab_robots:
+        if name not in sim_cfg['robots']:
+            problems.append(f'robot "{name}" in robots.yaml is not simulated')
+
+    mocap = sim_cfg.get('mocap', {})
+    sim_topic = mocap.get('topic', '/mocap_rigid_bodies')
+    lab_topic = lab.get('mocap_topic', '/mocap_rigid_bodies')
+    if sim_topic != lab_topic:
+        problems.append(f'mocap topic: sim.yaml {sim_topic!r}, robots.yaml {lab_topic!r}')
+
+    mirror = bool(mocap.get('frame', {}).get('mirror_y', False))
+    sign = float(lab.get('angular_sign', -1.0))
+    if (sign < 0) != mirror:
+        problems.append(f'robots.yaml angular_sign is {sign:g} but sim.yaml mirror_y is '
+                        f'{str(mirror).lower()}, so steering will turn the wrong way '
+                        f'(use mirror_y: {str(sign < 0).lower()})')
+
+    if not problems:
+        return [f'lab_controllers settings ({path}) match {sim_config}.']
+    return [f'WARNING: {sim_config} and {path} disagree:'] + [f'  - {p}' for p in problems]
+
+
 def _setup(context):
     share = get_package_share_directory('arise_sim')
 
     sim_config = LaunchConfiguration('sim_config').perform(context)
     with open(sim_config, 'r') as f:
         sim_cfg = yaml.safe_load(f)
-    shared = load_config()
-    missing = [n for n in sim_cfg['robots'] if n not in shared['robots']]
-    if missing:
-        raise RuntimeError(f'Robot(s) {missing} in {sim_config} are missing from {config_path()}')
+    for name, sim_r in sim_cfg['robots'].items():
+        missing = [k for k in ('model', 'cmd_vel_topic') if k not in sim_r]
+        if missing:
+            raise RuntimeError(f'Robot "{name}" in {sim_config} is missing: {", ".join(missing)}')
 
     gui = _truthy(LaunchConfiguration('gui').perform(context))
-    actions = [LogInfo(msg=f'Robot settings: {config_path()}')]
+    actions = [LogInfo(msg=f'Sim settings: {sim_config}')]
+    actions += [LogInfo(msg=line) for line in _check_lab_controllers(sim_cfg, sim_config)]
 
     # --- Gazebo --------------------------------------------------------------
     world_file = os.path.join(share, 'worlds', 'arise_lab.sdf')
@@ -61,12 +109,11 @@ def _setup(context):
     # --- Robots ----------------------------------------------------------------
     bridge_args = ['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock']
     for name, sim_r in sim_cfg['robots'].items():
-        r = shared['robots'][name]
         urdf = xacro.process_file(
             os.path.join(share, 'urdf', f'{sim_r["model"]}.urdf.xacro'),
             mappings={
                 'name': name,
-                'cmd_vel_topic': r['cmd_vel_topic'],
+                'cmd_vel_topic': sim_r['cmd_vel_topic'],
                 'ground_truth_topic': f'/sim/{name}/ground_truth',
                 'ground_truth_rate': str(sim_cfg.get('mocap', {}).get('rate_hz', 120)),
             }).toxml()
@@ -76,9 +123,9 @@ def _setup(context):
             arguments=['-world', WORLD_NAME, '-name', name, '-string', urdf,
                        '-x', str(x), '-y', str(y), '-z', '0.02', '-Y', str(yaw)]))
 
-        twist = 'TwistStamped' if r.get('cmd_vel_stamped', False) else 'Twist'
+        twist = 'TwistStamped' if sim_r.get('cmd_vel_stamped', False) else 'Twist'
         bridge_args += [
-            f'{r["cmd_vel_topic"]}@geometry_msgs/msg/{twist}]gz.msgs.Twist',
+            f'{sim_r["cmd_vel_topic"]}@geometry_msgs/msg/{twist}]gz.msgs.Twist',
             f'/sim/{name}/ground_truth@nav_msgs/msg/Odometry[gz.msgs.Odometry',
         ]
 
@@ -98,7 +145,7 @@ def _setup(context):
         parameters=[{'sim_config': sim_config, 'use_sim_time': True}]))
 
     actions.append(LogInfo(msg='Sim ready. Drive: ros2 run lab_controllers teleop | '
-                               'Follow: ros2 run lab_controllers follow | '
+                               'Wander: ros2 run lab_controllers wander | '
                                'Reset: ros2 run arise_sim reset'))
     return actions
 
@@ -111,8 +158,10 @@ def generate_launch_description():
         DeclareLaunchArgument('obstacles', default_value='false',
                               description='Add the original obstacle boxes and landmarks'),
         DeclareLaunchArgument('sim_config',
-                              default_value=os.path.join(share, 'config', 'sim.yaml'),
-                              description='Simulation-only settings file'),
+                              default_value=os.environ.get('ARISE_SIM_CONFIG')
+                              or os.path.join(share, 'config', 'sim.yaml'),
+                              description='Simulation settings file '
+                                          '(default: $ARISE_SIM_CONFIG, else the packaged sim.yaml)'),
         AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH', os.path.join(share, 'models')),
         OpaqueFunction(function=_setup),
     ])

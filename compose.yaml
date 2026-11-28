@@ -1,30 +1,15 @@
-# Start:   docker compose up
-#          (the first run downloads the prebuilt image from GitHub; no build needed)
-# Then open http://localhost:6080/vnc.html?autoconnect=1&resize=remote
-# Stop:    Ctrl+C (or docker compose down)
-# Update:  docker compose pull      (get the latest published image)
-# Build locally instead (only if you changed the Dockerfile):
+# Developers: build the sim image from this repo and run it.
 #          docker compose up --build
+# Everything else comes from run/compose.yaml (what users get), so the sim
+# uses run/config, run/workspace and run/logs from here too.
+# Users don't need this file: they run "docker compose up" inside run/.
 services:
   sim:
-    image: ghcr.io/taselwyn/capstonegazebo:latest
+    extends:
+      file: run/compose.yaml
+      service: sim
     build: .
-    environment:
-      GUI_MODE: ${GUI_MODE:-novnc}
-      SCREEN_SIZE: ${SCREEN_SIZE:-1600x900}
-    # Launch options can be added after the default command, e.g.
-    #   docker compose run --rm --service-ports sim ros2 launch arise_sim sim.launch.py follower:=wave_rover
-    ports:
-      - "6080:6080"
-    volumes:
-      - ./:/ws                 # your copy of this repo
-      - build:/ws/build        # build output kept out of your folder
-      - install:/ws/install
-      - log:/ws/log
-    stdin_open: true
-    tty: true
 
 volumes:
-  build:
-  install:
-  log:
+  ws_build:
+  ws_install:

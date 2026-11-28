@@ -1,0 +1,9 @@
+# Keep Linux line endings in files that run inside the Linux container,
+# even when the repo is cloned on Windows.
+*.sh       text eol=lf
+*.py       text eol=lf
+*.yaml     text eol=lf
+*.xacro    text eol=lf
+*.sdf      text eol=lf
+docker/*   text eol=lf
+Dockerfile text eol=lf

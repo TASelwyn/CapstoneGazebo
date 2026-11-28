@@ -1,0 +1,8 @@
+# Only the Dockerfile's COPY sources are needed: docker/ and src/.
+.git
+.github
+build
+install
+log
+**/__pycache__
+run
