@@ -50,17 +50,6 @@ Sim launch options: `gui:=false` (no Gazebo window), `obstacles:=true` (original
 
 **On the real robots,** start slow and keep the e-stop in reach. Teleop drives at the robot's max speed, so check each robot's serial_bridge limits first, and use `-p v_max:=0.1` for the follower. Run teleop from a laptop on the lab network (it needs a screen), with `ROS_DOMAIN_ID` set to the robots'. The serial bridge stops a robot if commands stop for 0.3 s; check this works before relying on it.
 
-## Troubleshooting
-
-- **Browser page is black:** wait for the `Open http://localhost:6080` line, then refresh. Gazebo can take 30+ s.
-- **`package 'lab_controllers' not found` / duplicate package name:** `run/workspace/` must contain exactly `lab_controllers/package.xml`, not the whole diffGamesCapstone2026 repo.
-- **Teleop window ignores keys:** click inside it first.
-- **`port 6080 is already allocated`:** run `docker compose down`, then retry.
-- **x11 mode: `could not connect to display`:** start from a WSL terminal, not PowerShell. If `/dev/dri` errors, delete the `devices:` lines in `compose.x11.yaml`.
-- **Follower turns away from the target:** see the frame check in [Matching the real lab](#matching-the-real-lab).
-
----
-
 ## Native Linux and development
 
 Native (Ubuntu 24.04, or WSL2 with Ubuntu 24.04) is faster, and Gazebo opens as a normal window:
