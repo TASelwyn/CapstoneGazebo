@@ -50,18 +50,6 @@ Sim launch options: `gui:=false` (no Gazebo window), `obstacles:=true` (original
 
 **On the real robots,** start slow and keep the e-stop in reach. Teleop drives at the robot's max speed, so check each robot's serial_bridge limits first, and use `-p v_max:=0.1` for the follower. Run teleop from a laptop on the lab network (it needs a screen), with `ROS_DOMAIN_ID` set to the robots'. The serial bridge stops a robot if commands stop for 0.3 s; check this works before relying on it.
 
-## Following
-
-`follow.py` isn't in lab_controllers yet, so run `target_follower` directly. For example, `waveshare` (ID 2) following `clearpath` (ID 3):
-
-```bash
-docker compose exec sim ros-env ros2 run lab_controllers target_follower --ros-args -p robot_id:=2 -p target_id:=3 -p cmd_vel_topic:=/waveshare/cmd_vel
-```
-
-**Ctrl+C doesn't stop the robot** when it's run this way, because its final stop is sent after ROS has shut down. Stop it yourself afterwards, or `reset` in the sim.
-
-Teleop keys: hold **W/S** (forward/back), **A/D** (turn), **Space** (stop), after clicking the window.
-
 ## Troubleshooting
 
 - **Browser page is black:** wait for the `Open http://localhost:6080` line, then refresh. Gazebo can take 30+ s.
