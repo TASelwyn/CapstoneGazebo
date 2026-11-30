@@ -20,6 +20,15 @@ if ! grep -rqs --include=package.xml '<name>lab_controllers</name>' /ws/src; the
   echo "    Copy the lab_controllers folder into this repo's workspace/ folder, then restart."
 fi
 
+# colcon never deletes the build of a package that's been removed from
+# workspace/, and the leftover breaks the launch. Drop those first.
+keep=" $(colcon list --names-only 2>/dev/null | xargs) "
+for d in /ws/install/*/ /ws/build/*/; do
+  [[ -d "$d" ]] || continue
+  pkg=$(basename "$d")
+  [[ "$keep" == *" $pkg "* ]] || { echo "==> Removing old build of $pkg (no longer in workspace/)"; rm -rf "$d"; }
+done
+
 echo "==> Building workspace/ ..."
 mkdir -p /ws/log
 colcon build --symlink-install --event-handlers console_cohesion- >/ws/log/build_output.log 2>&1 \
