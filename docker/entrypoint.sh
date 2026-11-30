@@ -37,7 +37,7 @@ source /usr/local/bin/ros-setup.sh
 
 case "${GUI_MODE:-novnc}" in
   novnc)
-    # Virtual screen -> VNC -> web page at http://localhost:6080
+    # Virtual screen -> VNC -> web page at http://localhost:6080 (compose.vnc.yaml)
     export DISPLAY=:1
     export LIBGL_ALWAYS_SOFTWARE=1   # software rendering; no GPU needed
     export QT_X11_NO_MITSHM=1
@@ -53,7 +53,7 @@ case "${GUI_MODE:-novnc}" in
     echo "==> Open http://localhost:6080/vnc.html?autoconnect=1&resize=remote in your browser"
     ;;
   x11)
-    # Linux only: draw on your own desktop (see compose.x11.yaml).
+    # Draw on your own desktop (the default in compose.yaml).
     echo "==> Using your desktop's display ($DISPLAY)"
     ;;
   none)
