@@ -39,9 +39,8 @@ mocap:
   position_noise_std: 0.0     # metres; 0 = perfect tracking
   yaw_noise_std: 0.0          # radians
   # How the OptiTrack frame relates to the sim world. Set to reproduce the real
-  # lab. mirror_y must match angular_sign in lab_controllers' robots.yaml:
-  # angular_sign 1.0 -> mirror_y false, angular_sign -1.0 -> mirror_y true
-  # (see README "angular_sign"). The sim warns at start-up if they don't match.
+  # lab. lab_controllers assumes an unmirrored frame, so keep mirror_y false
+  # (see README "Coordinate frame").
   frame:
     origin: [0.0, 0.0, 0.0]   # mocap origin's position in the sim world
     origin_yaw: 0.0           # mocap x-axis direction in the sim world (rad)
