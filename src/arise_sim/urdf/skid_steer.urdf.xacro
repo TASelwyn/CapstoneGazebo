@@ -21,7 +21,7 @@
       max_linear max_angular max_linear_accel max_angular_accel
       cmd_vel_topic ground_truth_topic ground_truth_rate
       chassis_color
-      wheel_mu_lateral:=0.3">
+      wheel_mu_lateral:=0.2">
 
     <xacro:property name="PI" value="3.141592653589793"/>
 
