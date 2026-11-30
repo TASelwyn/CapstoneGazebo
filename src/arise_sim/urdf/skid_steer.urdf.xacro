@@ -18,9 +18,10 @@
       name
       chassis_x chassis_y chassis_z chassis_height chassis_mass
       wheel_radius wheel_width wheel_mass wheelbase track
-      max_linear max_angular
+      max_linear max_angular max_linear_accel max_angular_accel
       cmd_vel_topic ground_truth_topic ground_truth_rate
-      chassis_color">
+      chassis_color
+      wheel_mu_lateral:=0.2">
 
     <xacro:property name="PI" value="3.141592653589793"/>
 
@@ -78,9 +79,14 @@
         <origin xyz="${x} ${y} ${wheel_radius}"/>
         <axis xyz="0 1 0"/>
       </joint>
+      <!-- Tires grip less sideways than along their rolling direction, which
+           is what lets a skid-steer robot turn in place. fdir1 is the axle
+           direction (the collision cylinder's axis); mu1 applies along it
+           (sideways grip), mu2 across it (rolling-direction grip). -->
       <gazebo reference="wheel_${pos}">
-        <mu1>1.0</mu1>
+        <mu1>${wheel_mu_lateral}</mu1>
         <mu2>1.0</mu2>
+        <fdir1>0 0 1</fdir1>
       </gazebo>
     </xacro:macro>
 
@@ -97,8 +103,15 @@
         <right_joint>wheel_rear_right_joint</right_joint>
         <wheel_separation>${track}</wheel_separation>
         <wheel_radius>${wheel_radius}</wheel_radius>
+        <!-- Limits match the real robots' smooth_diffdrive_serial_bridge config. -->
+        <min_linear_velocity>${-max_linear}</min_linear_velocity>
         <max_linear_velocity>${max_linear}</max_linear_velocity>
+        <min_angular_velocity>${-max_angular}</min_angular_velocity>
         <max_angular_velocity>${max_angular}</max_angular_velocity>
+        <min_linear_acceleration>${-max_linear_accel}</min_linear_acceleration>
+        <max_linear_acceleration>${max_linear_accel}</max_linear_acceleration>
+        <min_angular_acceleration>${-max_angular_accel}</min_angular_acceleration>
+        <max_angular_acceleration>${max_angular_accel}</max_angular_acceleration>
         <topic>${cmd_vel_topic}</topic>
         <!-- Wheel odometry is published inside Gazebo but not bridged to ROS. -->
         <odom_topic>/sim/${name}/wheel_odom</odom_topic>

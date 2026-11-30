@@ -2,7 +2,8 @@
 <!--
   Waveshare WAVE ROVER, simplified shapes.
   From Waveshare's specs: 194 x 168 x 100 mm overall, 860 g,
-  80 mm wheels (42.5 mm wide), 1.25 m/s listed speed.
+  80 mm wheels (42.5 mm wide). Speed and acceleration limits match the real
+  robots' serial_bridge config.
   Wheelbase (0.114 m) and track (0.1255 m) are estimated from the overall
   size and wheel size, since Waveshare doesn't list them. Measure the real
   robot and update these if the sim's turning doesn't match.
@@ -21,7 +22,8 @@
       chassis_mass="0.66"
       wheel_radius="0.04" wheel_width="0.0425" wheel_mass="0.05"
       wheelbase="0.114" track="0.1255"
-      max_linear="1.25" max_angular="6.0"
+      max_linear="0.6" max_angular="3.5"
+      max_linear_accel="0.4" max_angular_accel="4.0"
       cmd_vel_topic="$(arg cmd_vel_topic)"
       ground_truth_topic="$(arg ground_truth_topic)"
       ground_truth_rate="$(arg ground_truth_rate)"
