@@ -1,0 +1,14 @@
+# Optional: show Gazebo in your web browser (noVNC) instead of on your desktop.
+# For when there's no local X display (Mac, Windows without WSL). Slower than X11.
+#   docker compose -f compose.yaml -f compose.vnc.yaml up            (inside run/)
+#   docker compose -f compose.yaml -f run/compose.vnc.yaml up --build   (repo root, developers)
+# Then open http://localhost:6080/vnc.html?autoconnect=1&resize=remote
+# Pass the same -f flags to "docker compose exec" / "down".
+services:
+  sim:
+    environment:
+      GUI_MODE: novnc
+      SCREEN_SIZE: ${SCREEN_SIZE:-1600x900}
+    ports:
+      - "127.0.0.1:6080:6080"            # this computer only; the view has no password
+    devices: !reset []                   # no GPU passthrough needed (software rendering)

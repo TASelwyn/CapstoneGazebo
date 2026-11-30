@@ -7,7 +7,7 @@ download just this folder by pasting these lines into a terminal:
 # Linux, Mac, WSL
 mkdir -p run/workspace && cd run
 B=https://raw.githubusercontent.com/TASelwyn/CapstoneGazebo/master/run
-curl -fsSL --remote-name-all $B/compose.yaml $B/compose.x11.yaml $B/README.md
+curl -fsSL --remote-name-all $B/compose.yaml $B/compose.vnc.yaml $B/README.md
 curl -fsSL $B/workspace/README.md -o workspace/README.md
 ```
 
@@ -15,34 +15,40 @@ curl -fsSL $B/workspace/README.md -o workspace/README.md
 # Windows PowerShell
 mkdir run\workspace -Force | Out-Null; cd run
 $B = "https://raw.githubusercontent.com/TASelwyn/CapstoneGazebo/master/run"
-foreach ($f in "compose.yaml", "compose.x11.yaml", "README.md", "workspace/README.md") { iwr -UseBasicParsing "$B/$f" -OutFile $f }
+foreach ($f in "compose.yaml", "compose.vnc.yaml", "README.md", "workspace/README.md") { iwr -UseBasicParsing "$B/$f" -OutFile $f }
 ```
 
-Then start it (see [Start](#start)). To update later, run the same lines again from the folder that contains `run/`. Only the compose files and READMEs are replaced, so `config/` and anything in `workspace/` stay.
+Then start it. To update later, run the same lines again from the folder that contains `run/`. Only the compose files and READMEs are replaced, so `config/` and anything in `workspace/` stay.
 
 You need **Docker Desktop** (Windows/Mac) or **Docker Engine** (Linux).
 
 ## Start
 
+> **Windows: run this in a WSL terminal (e.g. Ubuntu), not PowerShell or CMD.**
+
 ```bash
-docker compose -f compose.yaml -f compose.x11.yaml up
+docker compose up
 ```
 
 Gazebo and the teleop window open as normal windows on your desktop.
 
+- **Windows:** open WSL,
+  then `cd` to this folder through
+  `cd /mnt/c/Users/<you>/Desktop/run`. Needs Windows 11, or Windows 10 with WSL
+  from the Microsoft Store (`wsl --version` lists a WSLg version). Run the
+  `docker compose exec` commands below from WSL too.
 - **Linux:** run `xhost +local:docker` first (once per login).
-- **Windows:** run it from a WSL terminal (e.g. Ubuntu), `cd`'d to this folder
-  (`/mnt/c/...`), not PowerShell: from PowerShell Gazebo can't reach the display
-  and crashes with `could not connect to display`. Needs Windows 11, or Windows 10
-  with WSL from the Microsoft Store (`wsl --version` lists a WSLg version).
-  Run `docker compose exec` from WSL too.
 
-The first start downloads the sim (several GB). Stop with **Ctrl+C**. Get a
-newer version with `docker compose pull`.
+The first start downloads the sim (several GB). After that, a start checks for a
+newer version if the last check was over 3 days ago, and downloads only what
+changed. Get the newest version right away with `docker compose pull`. Stop with
+**Ctrl+C**.
 
-**Mac, or no WSL:** use the browser view instead: `docker compose up`, then
-when the terminal shows `Open http://localhost:6080/...`, open
-**http://localhost:6080/vnc.html?autoconnect=1&resize=remote**.
+**Mac, or no WSL:** use the browser view instead:
+`docker compose -f compose.yaml -f compose.vnc.yaml up`, then when the terminal
+shows `Open http://localhost:6080/...`, open
+**http://localhost:6080/vnc.html?autoconnect=1&resize=remote**. Add the same
+`-f compose.yaml -f compose.vnc.yaml` to the `docker compose exec` commands below.
 
 ## Folders
 
@@ -58,7 +64,7 @@ when the terminal shows `Open http://localhost:6080/...`, open
    [diffGamesCapstone2026](https://github.com/apCarleton/diffGamesCapstone2026/tree/main/src/lab_controllers)
    into `workspace/`, so you have `workspace/lab_controllers/`.
    Copy only that folder, not the whole repo.
-2. Restart the sim.
+2. Restart the sim. `docker compose down && docker compose up` (in WSL)
 3. Run these in a second terminal. `teleop` and `wander` are shortcuts for
    `ros2 run lab_controllers teleop` / `wander`, so they only work once step 1 is done.
    `reset` is part of the sim and always works.
@@ -70,15 +76,16 @@ when the terminal shows `Open http://localhost:6080/...`, open
 | Robots back to start | `docker compose exec sim reset` |
 | Any ROS command | `docker compose exec sim ros-env <command>` |
 
-The robot names, topics and IDs in `config/sim.yaml` must match
-lab_controllers' config. With lab_controllers in `workspace/`, the sim checks
-this at start-up and prints a **WARNING** listing anything that doesn't match.
-
 Any program in a `workspace/` package runs the same way, with no shortcut needed:
 
 ```bash
 docker compose exec sim ros-env ros2 run <package> <executable> [args]
 # e.g. docker compose exec sim ros-env ros2 run lab_controllers target_follower
+```
+
+```bash
+# No internet
+docker compose up --pull never
 ```
 
 See the main README in the sim's repo for everything else.

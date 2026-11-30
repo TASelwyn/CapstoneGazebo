@@ -9,6 +9,7 @@ services:
       file: run/compose.yaml
       service: sim
     build: .
+    pull_policy: build     # use the image built here, not the published one
 
 volumes:
   ws_build:

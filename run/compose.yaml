@@ -2,9 +2,13 @@
 #
 # Start:   docker compose up
 #          (the first run downloads the sim image, several GB)
-# Then open http://localhost:6080/vnc.html?autoconnect=1&resize=remote
+#          Gazebo opens as a window on your desktop (X11). Linux: run
+#          "xhost +local:docker" first. Windows: run from a WSL terminal.
+#          No local display (Mac, no WSL)? Use the browser view instead:
+#          docker compose -f compose.yaml -f compose.vnc.yaml up
 # Stop:    Ctrl+C (or docker compose down)
-# Update:  docker compose pull
+# Update:  automatic, at most every 3 days. Now: docker compose pull
+# Offline: docker compose up --pull never
 #
 # Folders next to this file (created on first start if missing):
 #   config/      sim.yaml: robots, spawn points, simulated OptiTrack. Created
@@ -18,20 +22,22 @@
 services:
   sim:
     image: ghcr.io/taselwyn/capstonegazebo:latest
+    pull_policy: every_72h             # check for a newer sim at most every 3 days
     environment:
-      GUI_MODE: ${GUI_MODE:-novnc}
-      SCREEN_SIZE: ${SCREEN_SIZE:-1600x900}
+      GUI_MODE: ${GUI_MODE:-x11}
+      DISPLAY: ${DISPLAY:-:0}            # :0 = WSLg display on Windows
       ARISE_SIM_CONFIG: /ws/config/sim.yaml
     # Launch options can be added after the default command, e.g.
-    #   docker compose run --rm --service-ports sim ros2 launch arise_sim sim.launch.py obstacles:=true
-    ports:
-      - "6080:6080"
+    #   docker compose run --rm sim ros2 launch arise_sim sim.launch.py obstacles:=true
     volumes:
       - ./config:/ws/config              # sim.yaml
       - ./workspace:/ws/src              # extra packages (e.g. lab_controllers)
       - ./logs:/ws/log                   # build logs
       - ws_build:/ws/build               # build output, kept out of your folder
       - ws_install:/ws/install
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw # your desktop's display
+    devices:
+      - /dev/dri:/dev/dri                # Intel/AMD graphics; remove this line if it errors
     stdin_open: true
     tty: true
 
