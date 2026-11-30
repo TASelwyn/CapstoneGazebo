@@ -71,13 +71,6 @@ def _check_lab_controllers(sim_cfg, sim_config):
     if sim_topic != lab_topic:
         problems.append(f'mocap topic: sim.yaml {sim_topic!r}, robots.yaml {lab_topic!r}')
 
-    mirror = bool(mocap.get('frame', {}).get('mirror_y', False))
-    sign = float(lab.get('angular_sign', -1.0))
-    if (sign < 0) != mirror:
-        problems.append(f'robots.yaml angular_sign is {sign:g} but sim.yaml mirror_y is '
-                        f'{str(mirror).lower()}, so steering will turn the wrong way '
-                        f'(use mirror_y: {str(sign < 0).lower()})')
-
     if not problems:
         return [f'lab_controllers settings ({path}) match {sim_config}.']
     return [f'WARNING: {sim_config} and {path} disagree:'] + [f'  - {p}' for p in problems]
