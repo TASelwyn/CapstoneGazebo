@@ -60,7 +60,9 @@ source lab_env.sh             # in every new sim terminal
 ros2 launch arise_sim sim.launch.py
 ```
 
-Commands are the same as in [run/README.md](run/README.md), without `docker compose exec sim` (e.g. `ros2 run lab_controllers teleop`, `ros2 run arise_sim reset`). Rebuild with `colcon build --symlink-install` after adding files or copying in lab_controllers.
+For a laptop without a dedicated GPU, see "Native Linux, headless" in [run/README.md](run/README.md).
+
+Commands are the same as in [run/README.md](run/README.md), without `docker compose exec sim` (e.g. `ros2 run lab_controllers teleop`, `ros2 run arise_sim reset`, `ros2 run arise_sim mocap_map`). Rebuild with `colcon build --symlink-install` after adding files or copying in lab_controllers.
 
 **Docker image:** after changing `src/`, `docker/` or the `Dockerfile`, run `docker compose up --build` in the repo root (it reuses `run/`). The published image updates when master changes.
 

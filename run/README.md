@@ -45,10 +45,16 @@ changed. Get the newest version right away with `docker compose pull`. Stop with
 **Ctrl+C**.
 
 **Mac, or no WSL:** use the browser view instead:
-`docker compose -f compose.yaml -f compose.vnc.yaml up`, then when the terminal
-shows `Open http://localhost:6080/...`, open
+`docker compose -f compose.yaml -f compose.vnc.yaml up`, then open
 **http://localhost:6080/vnc.html?autoconnect=1&resize=remote**. Add the same
 `-f compose.yaml -f compose.vnc.yaml` to the `docker compose exec` commands below.
+
+### Native Linux, headless
+```bash
+./scripts/setup_native.sh
+source lab_env.sh
+ros2 launch arise_sim sim.launch.py gui:=false
+```
 
 ## Folders
 
@@ -67,13 +73,14 @@ shows `Open http://localhost:6080/...`, open
 2. Restart the sim. `docker compose down && docker compose up` (in WSL)
 3. Run these in a second terminal. `teleop` and `wander` are shortcuts for
    `ros2 run lab_controllers teleop` / `wander`, so they only work once step 1 is done.
-   `reset` is part of the sim and always works.
+   `reset` and `mocap-map` are part of the sim and always work.
 
 | What | Command |
 |---|---|
+| Live map positions in CLI | `docker compose exec sim mocap-map` |
+| Robots back to start | `docker compose exec sim reset` |
 | WASD driving window, from `lab_controllers` (its own window, or inside the browser view) | `docker compose exec sim teleop` (or `... teleop clearpath`) |
 | Drive randomly, from `lab_controllers` | `docker compose exec sim wander` |
-| Robots back to start | `docker compose exec sim reset` |
 | Any ROS command | `docker compose exec sim ros-env <command>` |
 
 Any program in a `workspace/` package runs the same way, with no shortcut needed:

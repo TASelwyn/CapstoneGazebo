@@ -34,7 +34,7 @@ robots:
 # ---------------------------------------------------------------------------
 mocap:
   topic: /mocap_rigid_bodies
-  rate_hz: 120.0
+  rate_hz: 30.0
   mean_error: 0.0005          # value reported in every rigid body's mean_error
   position_noise_std: 0.0     # metres; 0 = perfect tracking
   yaw_noise_std: 0.0          # radians

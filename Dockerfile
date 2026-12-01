@@ -25,9 +25,10 @@ COPY docker/ros-env /usr/local/bin/ros-env
 COPY docker/reset /usr/local/bin/reset
 COPY docker/follow /usr/local/bin/follow
 COPY docker/wander /usr/local/bin/wander
+COPY docker/mocap-map /usr/local/bin/mocap-map
 COPY docker/ros-setup.sh /usr/local/bin/ros-setup.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/teleop /usr/local/bin/ros-env \
-        /usr/local/bin/reset /usr/local/bin/follow /usr/local/bin/wander \
+        /usr/local/bin/reset /usr/local/bin/follow /usr/local/bin/wander /usr/local/bin/mocap-map \
     && echo 'source /usr/local/bin/ros-setup.sh' >> /root/.bashrc
 
 # The sim itself (src/) is built into the image at /opt/arise_ws, so users

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Live top-down ASCII map of the OptiTrack rigid bodies (Ctrl+C to quit):
+#   docker compose exec sim mocap-map
+#   docker compose exec sim mocap-map --quat      (raw quaternions)
+source /usr/local/bin/ros-setup.sh
+exec ros2 run arise_sim mocap_map "$@"
