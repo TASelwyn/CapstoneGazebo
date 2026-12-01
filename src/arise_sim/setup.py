@@ -39,6 +39,7 @@ setup(
         'console_scripts': [
             'mocap_sim = arise_sim.mocap_sim:main',
             'reset = arise_sim.reset:main',
+            'mocap_map = arise_sim.mocap_map:main',
         ],
     },
 )
